@@ -124,8 +124,8 @@ Giao diện web cho phép:
 - Xem top-5 giống dự đoán dạng thanh xác suất.
 - Xem trang so sánh kết quả của các cấu hình (`comparison.html`).
 
-![Test Accuracy](report/figures/demo/test_accuracy_comparison.png)
-![Model Results](report/figures/demo/model_results_comparison.png)
+![Test Accuracy](report/figures/test_accuracy_comparison.png)
+![Model Results](report/figures/model_results_comparison.png)
 
 Lưu ý khi dùng demo:
 
