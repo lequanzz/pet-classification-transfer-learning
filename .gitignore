@@ -1,0 +1,10 @@
+data/
+checkpoints/*.pth
+checkpoints/*.pt
+__pycache__/
+*.py[cod]
+.venv/
+*.pt
+.ipynb_checkpoints/
+.idea/
+.vscode/

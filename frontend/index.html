@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <meta name="description" content="Nhận diện giống thú cưng bằng mô hình học sâu.">
+    <title>PetVision — Nhận diện thú cưng</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="PetVision — trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M12.1 18.3c-2.7 0-4.8-3.1-4.8-6.1 0-2.2 1.1-3.7 2.8-3.7 2.5 0 4.1 3.9 4.1 6.5 0 2-.8 3.3-2.1 3.3Zm15.8 0c2.7 0 4.8-3.1 4.8-6.1 0-2.2-1.1-3.7-2.8-3.7-2.5 0-4.1 3.9-4.1 6.5 0 2 .8 3.3 2.1 3.3ZM18 15.4c-2.4 0-4.3-3.4-4.3-6.1 0-2.4 1.2-4 3-4 2.3 0 3.7 3.8 3.7 6.7 0 2.1-.9 3.4-2.4 3.4Zm4 0c2.4 0 4.3-3.4 4.3-6.1 0-2.4-1.2-4-3-4-2.3 0-3.7 3.8-3.7 6.7 0 2.1.9 3.4 2.4 3.4ZM20 18c-4.6 0-10.1 4.8-10.1 9.2 0 3.8 3.2 5.3 6.2 4.2 1.4-.5 2.6-1.1 3.9-1.1s2.5.6 3.9 1.1c3 1.1 6.2-.4 6.2-4.2C30.1 22.8 24.6 18 20 18Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">pet<span>vision</span></span>
+      </a>
+      <div class="header-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Phân loại bằng AI</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span></span> NHẬN DIỆN GIỐNG THÚ CƯNG</p>
+        <h1 id="page-title">Một bức ảnh,<br><span>thêm một điều thú vị.</span></h1>
+        <p class="intro-copy">Tải ảnh thú cưng lên để nhận diện giống loài.</p>
+      </section>
+
+      <section class="workspace" aria-label="Công cụ nhận diện">
+        <div class="panel upload-panel">
+          <div class="panel-heading">
+            <span class="step-number">01</span>
+            <div>
+              <h2>Chọn ảnh</h2>
+              <p>Ảnh rõ nét sẽ cho kết quả tốt hơn</p>
+            </div>
+          </div>
+
+          <input id="fileInput" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true">
+          <div id="dropZone" class="drop-zone">
+            <div id="uploadPrompt" class="upload-prompt">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M24 31V11m0 0-7 7m7-7 7 7M11 28v8a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3v-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <strong>Kéo ảnh vào đây</strong>
+              <span class="upload-or">hoặc</span>
+              <button id="chooseButton" class="button button-outline" type="button">Chọn ảnh từ thiết bị</button>
+              <span class="file-hint">JPG, PNG hoặc WEBP · tối đa 5 MB</span>
+            </div>
+            <div id="previewWrap" class="preview-wrap" hidden>
+              <img id="imagePreview" class="image-preview" alt="Ảnh thú cưng đã chọn">
+              <div class="preview-caption">
+                <span class="preview-file-icon" aria-hidden="true">IMG</span>
+                <span id="fileName" class="file-name"></span>
+                <button id="removeButton" class="remove-button" type="button" aria-label="Bỏ ảnh đã chọn" title="Bỏ ảnh">×</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="model-field">
+            <label for="modelSelect">Mô hình nhận diện</label>
+            <div class="select-wrap">
+              <select id="modelSelect" name="model" disabled>
+                <option value="">Đang tải danh sách mô hình…</option>
+              </select>
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
+                <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <button id="predictButton" class="button button-primary predict-button" type="button" disabled>
+            <span id="buttonLabel">Dự đoán giống loài</span>
+            <svg id="buttonArrow" aria-hidden="true" viewBox="0 0 20 20" fill="none">
+              <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="buttonSpinner" class="spinner" aria-hidden="true" hidden></span>
+          </button>
+          <p id="errorMessage" class="message message-error" role="alert" hidden></p>
+        </div>
+
+        <section class="panel results-panel" aria-labelledby="results-title" aria-live="polite" aria-busy="false">
+          <div class="panel-heading results-heading">
+            <span class="step-number">02</span>
+            <div>
+              <h2 id="results-title">Kết quả dự đoán</h2>
+              <p id="resultsSubtitle">Top 5 giống loài có khả năng phù hợp</p>
+            </div>
+          </div>
+          <div id="resultsContent" class="results-content">
+            <div class="empty-state">
+              <span class="empty-illustration" aria-hidden="true">
+                <svg viewBox="0 0 120 100" fill="none">
+                  <path d="M21 71c0-23 17-42 39-42s39 19 39 42c0 11-8 17-17 13-7-3-14-5-22-5s-15 2-22 5c-9 4-17-2-17-13Z" fill="#E8EEE7"/>
+                  <path d="M37 39c-7 0-12-9-12-17 0-6 3-10 8-10 7 0 11 11 11 19 0 5-2 8-7 8Zm46 0c7 0 12-9 12-17 0-6-3-10-8-10-7 0-11 11-11 19 0 5 2 8 7 8ZM51 34c-6 0-11-9-11-16 0-6 3-10 8-10 6 0 10 10 10 18 0 5-2 8-7 8Zm18 0c6 0 11-9 11-16 0-6-3-10-8-10-6 0-10 10-10 18 0 5 2 8 7 8Z" fill="#B5C9B6"/>
+                  <circle cx="48" cy="58" r="2" fill="#526F58"/>
+                  <circle cx="72" cy="58" r="2" fill="#526F58"/>
+                  <path d="M56 67c2 2 6 2 8 0" stroke="#526F58" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M12 50h12m-6-6v12m76 17h14m-7-7v14" stroke="#D99B59" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <h3>Sẵn sàng khám phá?</h3>
+              <p>Chọn ảnh thú cưng, sau đó nhấn dự đoán để xem kết quả tại đây.</p>
+            </div>
+          </div>
+          <p id="successMessage" class="message message-success" role="status" hidden></p>
+        </section>
+      </section>
+
+      <p class="privacy-note">
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1.8 13 4v3.7c0 3-2.1 5.1-5 6.5-2.9-1.4-5-3.5-5-6.5V4l5-2.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="m5.8 7.8 1.5 1.5 3-3.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Ảnh được xử lý để dự đoán và không được lưu bởi giao diện.
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <span>PetVision</span>
+      <span>Được tạo nên từ sự tò mò và tình yêu thú cưng.</span>
+    </footer>
+  </body>
+</html>

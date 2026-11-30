@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <meta name="description" content="So sánh kết quả các mô hình phân loại thú cưng.">
+    <title>PetVision — So sánh mô hình</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+      .site-header {
+        gap: 20px;
+      }
+
+      .header-links {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .header-link {
+        padding: 9px 12px;
+        color: #647267;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .header-link:hover,
+      .header-link.is-active {
+        color: var(--green-dark);
+        background: #eaf1e8;
+      }
+
+      .comparison-main {
+        padding-bottom: 42px;
+      }
+
+      .comparison-intro {
+        padding-top: 51px;
+      }
+
+      .comparison-intro h1 {
+        font-size: clamp(35px, 4vw, 48px);
+      }
+
+      .comparison-stack {
+        display: grid;
+        gap: 18px;
+      }
+
+      .comparison-panel {
+        min-width: 0;
+        padding: 25px;
+        background: var(--paper);
+        border: 1px solid rgb(229 234 228 / 85%);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 19px;
+      }
+
+      .section-heading h2 {
+        margin: 0 0 4px;
+        font-family: "Manrope", "Segoe UI", sans-serif;
+        font-size: 17px;
+        letter-spacing: -0.3px;
+      }
+
+      .section-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .section-kicker {
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+        margin-bottom: 18px;
+      }
+
+      .summary-card {
+        min-width: 0;
+        padding: 17px 18px;
+        background: #f7f9f6;
+        border: 1px solid #edf0ec;
+        border-radius: 13px;
+      }
+
+      .summary-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .summary-value {
+        display: block;
+        overflow: hidden;
+        color: var(--ink);
+        font-family: "Manrope", "Segoe UI", sans-serif;
+        font-size: clamp(18px, 2.5vw, 25px);
+        font-weight: 800;
+        letter-spacing: -0.7px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .summary-value.is-run {
+        color: var(--green);
+        font-size: clamp(13px, 1.8vw, 17px);
+        letter-spacing: -0.2px;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .comparison-table {
+        width: 100%;
+        min-width: 820px;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 11px;
+      }
+
+      .comparison-table th {
+        padding: 0;
+        color: #69766c;
+        background: #f7f9f6;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .sort-button {
+        display: inline-flex;
+        width: 100%;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 5px;
+        padding: 12px 11px;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        font-size: inherit;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .sort-button:hover {
+        color: var(--green-dark);
+      }
+
+      .sort-indicator {
+        color: var(--green);
+        font-size: 10px;
+      }
+
+      .comparison-table td {
+        padding: 12px 11px;
+        color: #536056;
+        border-bottom: 1px solid #eff2ee;
+        white-space: nowrap;
+      }
+
+      .comparison-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .comparison-table tbody tr:hover {
+        background: #fbfcfa;
+      }
+
+      .run-name {
+        color: #38493d;
+        font-weight: 700;
+      }
+
+      .strategy-badge,
+      .augmentation-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 8px;
+        background: #f1f4f0;
+        border-radius: 99px;
+        color: #617065;
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .strategy-badge.is-freeze {
+        color: #47694e;
+        background: #eaf1e8;
+      }
+
+      .accuracy-value {
+        color: var(--green-dark);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .numeric-cell {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .chart-scroll {
+        width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+      }
+
+      #accuracyChart {
+        display: block;
+        height: 330px;
+      }
+
+      .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin: 7px 0 0;
+        color: #68756b;
+        font-size: 10px;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .legend-swatch {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+      }
+
+      .run-picker {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .run-picker label {
+        color: #647267;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .run-picker select {
+        max-width: 250px;
+        min-width: 190px;
+        height: 39px;
+        padding: 0 11px;
+        color: #435047;
+        background: #fff;
+        border: 1px solid #e1e7e0;
+        border-radius: 9px;
+        font-size: 11px;
+      }
+
+      .per-class-summary {
+        margin: -5px 0 15px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .class-score-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px 25px;
+      }
+
+      .class-score {
+        display: grid;
+        grid-template-columns: minmax(110px, 1fr) minmax(60px, 1.2fr) 43px;
+        gap: 9px;
+        align-items: center;
+        min-width: 0;
+        padding: 8px 0;
+        border-bottom: 1px solid #eff2ee;
+      }
+
+      .class-score-name {
+        overflow: hidden;
+        color: #536056;
+        font-size: 10px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .class-score-track {
+        height: 6px;
+        overflow: hidden;
+        background: #eef1ed;
+        border-radius: 99px;
+      }
+
+      .class-score-bar {
+        height: 100%;
+        background: #88a588;
+        border-radius: inherit;
+      }
+
+      .class-score-value {
+        color: #58675c;
+        font-size: 10px;
+        font-weight: 700;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .loading-message,
+      .error-message,
+      .empty-message {
+        margin: 0;
+        padding: 20px;
+        color: var(--muted);
+        background: #f8faf7;
+        border-radius: 11px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .error-message {
+        color: var(--danger);
+        background: #fbefed;
+      }
+
+      .site-footer {
+        margin-top: 0;
+      }
+
+      @media (max-width: 760px) {
+        .site-header {
+          height: auto;
+          min-height: 68px;
+          flex-wrap: wrap;
+          padding: 10px 24px;
+        }
+
+        .header-note {
+          display: none;
+        }
+
+        .comparison-main {
+          width: min(100% - 36px, 600px);
+        }
+
+        .comparison-intro {
+          padding: 40px 0 27px;
+        }
+
+        .comparison-panel {
+          padding: 20px;
+        }
+
+        .class-score-list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .site-header {
+          padding-right: 14px;
+          padding-left: 14px;
+        }
+
+        .header-links {
+          gap: 2px;
+        }
+
+        .header-link {
+          padding: 8px;
+          font-size: 11px;
+        }
+
+        .comparison-main {
+          width: calc(100% - 24px);
+        }
+
+        .comparison-panel {
+          padding: 16px;
+          border-radius: 15px;
+        }
+
+        .summary-grid {
+          gap: 7px;
+        }
+
+        .summary-card {
+          padding: 12px 10px;
+        }
+
+        .summary-label {
+          font-size: 9px;
+        }
+
+        .section-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .run-picker {
+          width: 100%;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .run-picker select {
+          width: 100%;
+          max-width: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="PetVision — trang nhận diện">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M12.1 18.3c-2.7 0-4.8-3.1-4.8-6.1 0-2.2 1.1-3.7 2.8-3.7 2.5 0 4.1 3.9 4.1 6.5 0 2-.8 3.3-2.1 3.3Zm15.8 0c2.7 0 4.8-3.1 4.8-6.1 0-2.2-1.1-3.7-2.8-3.7-2.5 0-4.1 3.9-4.1 6.5 0 2 .8 3.3 2.1 3.3ZM18 15.4c-2.4 0-4.3-3.4-4.3-6.1 0-2.4 1.2-4 3-4 2.3 0 3.7 3.8 3.7 6.7 0 2.1-.9 3.4-2.4 3.4Zm4 0c2.4 0 4.3-3.4 4.3-6.1 0-2.4-1.2-4-3-4-2.3 0-3.7 3.8-3.7 6.7 0 2.1.9 3.4 2.4 3.4ZM20 18c-4.6 0-10.1 4.8-10.1 9.2 0 3.8 3.2 5.3 6.2 4.2 1.4-.5 2.6-1.1 3.9-1.1s2.5.6 3.9 1.1c3 1.1 6.2-.4 6.2-4.2C30.1 22.8 24.6 18 20 18Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">pet<span>vision</span></span>
+      </a>
+      <nav class="header-links" aria-label="Điều hướng chính">
+        <a class="header-link" href="/">Nhận diện</a>
+        <a class="header-link is-active" href="/comparison.html" aria-current="page">So sánh mô hình</a>
+      </nav>
+      <div class="header-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Kết quả thực nghiệm</span>
+      </div>
+    </header>
+
+    <main class="comparison-main">
+      <section class="intro comparison-intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span></span> TỔNG QUAN THỰC NGHIỆM</p>
+        <h1 id="page-title">So sánh <span>mô hình</span></h1>
+        <p class="intro-copy">Đối chiếu độ chính xác của các cấu hình transfer learning và xem F1-score theo từng lớp.</p>
+      </section>
+
+      <div class="comparison-stack">
+        <section class="summary-grid" aria-label="Tóm tắt kết quả">
+          <article class="summary-card">
+            <span class="summary-label">Số lượt thí nghiệm</span>
+            <strong id="runCount" class="summary-value">—</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Độ chính xác trung bình</span>
+            <strong id="averageAccuracy" class="summary-value">—</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Cấu hình tốt nhất</span>
+            <strong id="bestRun" class="summary-value is-run">—</strong>
+          </article>
+        </section>
+
+        <section class="comparison-panel" aria-labelledby="chart-title">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">Hiệu suất</span>
+              <h2 id="chart-title">Test accuracy theo run</h2>
+              <p>Mỗi cột là một cấu hình mô hình, chiến lược và augmentation.</p>
+            </div>
+          </div>
+          <div class="chart-scroll">
+            <canvas id="accuracyChart" role="img" aria-label="Biểu đồ cột test accuracy theo run">
+              Biểu đồ test accuracy theo từng lượt thí nghiệm.
+            </canvas>
+          </div>
+          <div class="chart-legend" aria-label="Chú giải biểu đồ">
+            <span class="legend-item"><span class="legend-swatch" style="background:#5b8060"></span>ResNet18</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#c28a4b"></span>EfficientNet-B0</span>
+          </div>
+        </section>
+
+        <section class="comparison-panel" aria-labelledby="table-title">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">Bảng kết quả</span>
+              <h2 id="table-title">Các cấu hình đã chạy</h2>
+              <p>Chọn tiêu đề cột để sắp xếp. Mặc định nhóm theo mô hình rồi đến freeze, partial, full.</p>
+            </div>
+          </div>
+          <p id="tableStatus" class="loading-message" role="status">Đang tải kết quả…</p>
+          <div id="tableWrap" class="table-scroll" hidden>
+            <table class="comparison-table">
+              <thead>
+                <tr id="tableHead"></tr>
+              </thead>
+              <tbody id="comparisonRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="comparison-panel" aria-labelledby="per-class-title">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">Phân tích theo lớp</span>
+              <h2 id="per-class-title">F1-score từng lớp</h2>
+              <p>Chọn một run để xem F1-score của từng giống thú cưng.</p>
+            </div>
+            <div class="run-picker">
+              <label for="runSelect">Run</label>
+              <select id="runSelect" disabled>
+                <option value="">Đang tải…</option>
+              </select>
+            </div>
+          </div>
+          <p id="classStatus" class="loading-message" role="status">Đang tải kết quả theo lớp…</p>
+          <div id="classResults" hidden>
+            <p id="classSummary" class="per-class-summary"></p>
+            <div id="classScoreList" class="class-score-list"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>PetVision</span>
+      <span>Kết quả được đọc trực tiếp từ comparison.csv.</span>
+    </footer>
+
+    <script>
+      "use strict";
+
+      const STRATEGY_ORDER = { freeze: 0, partial: 1, full: 2 };
+      const AUG_ORDER = { basic: 0, strong: 1 };
+      const TABLE_COLUMNS = [
+        ["run", "Run"],
+        ["model", "Mô hình"],
+        ["strategy", "Chiến lược"],
+        ["aug", "Augmentation"],
+        ["test_acc", "Test accuracy"],
+        ["macro_f1", "Macro F1"],
+        ["train_time_s", "Thời gian (s)"],
+        ["trainable_params", "Tham số train"],
+      ];
+
+      const tableStatus = document.querySelector("#tableStatus");
+      const tableWrap = document.querySelector("#tableWrap");
+      const tableHead = document.querySelector("#tableHead");
+      const comparisonRows = document.querySelector("#comparisonRows");
+      const runSelect = document.querySelector("#runSelect");
+      const classStatus = document.querySelector("#classStatus");
+      const classResults = document.querySelector("#classResults");
+      const classSummary = document.querySelector("#classSummary");
+      const classScoreList = document.querySelector("#classScoreList");
+      const chartCanvas = document.querySelector("#accuracyChart");
+      let runs = [];
+      let sortKey = "model";
+      let sortDirection = 1;
+
+      function showStatus(element, message, isError = false) {
+        element.textContent = message;
+        element.className = isError ? "error-message" : "loading-message";
+        element.hidden = false;
+      }
+
+      function compareText(left, right) {
+        return String(left).localeCompare(String(right), "vi", { sensitivity: "base" });
+      }
+
+      function compareRuns(left, right) {
+        if (sortKey === "model") {
+          return (
+            compareText(left.model, right.model) * sortDirection ||
+            (STRATEGY_ORDER[left.strategy] ?? 99) - (STRATEGY_ORDER[right.strategy] ?? 99) ||
+            (AUG_ORDER[left.aug] ?? 99) - (AUG_ORDER[right.aug] ?? 99) ||
+            compareText(left.run, right.run)
+          );
+        }
+        if (sortKey === "strategy") {
+          return (
+            ((STRATEGY_ORDER[left.strategy] ?? 99) - (STRATEGY_ORDER[right.strategy] ?? 99)) * sortDirection ||
+            compareText(left.model, right.model) ||
+            (AUG_ORDER[left.aug] ?? 99) - (AUG_ORDER[right.aug] ?? 99) ||
+            compareText(left.run, right.run)
+          );
+        }
+        if (sortKey === "aug") {
+          return (
+            ((AUG_ORDER[left.aug] ?? 99) - (AUG_ORDER[right.aug] ?? 99)) * sortDirection ||
+            compareText(left.model, right.model) ||
+            (STRATEGY_ORDER[left.strategy] ?? 99) - (STRATEGY_ORDER[right.strategy] ?? 99) ||
+            compareText(left.run, right.run)
+          );
+        }
+
+        const leftValue = left[sortKey];
+        const rightValue = right[sortKey];
+        const primary = typeof leftValue === "number" && typeof rightValue === "number"
+          ? leftValue - rightValue
+          : compareText(leftValue, rightValue);
+        return (
+          primary * sortDirection ||
+          compareText(left.model, right.model) ||
+          (STRATEGY_ORDER[left.strategy] ?? 99) - (STRATEGY_ORDER[right.strategy] ?? 99) ||
+          (AUG_ORDER[left.aug] ?? 99) - (AUG_ORDER[right.aug] ?? 99) ||
+          compareText(left.run, right.run)
+        );
+      }
+
+      function formatPercent(value) {
+        return `${(value * 100).toFixed(2)}%`;
+      }
+
+      function formatNumber(value) {
+        return new Intl.NumberFormat("vi-VN").format(value);
+      }
+
+      function updateSortIndicators() {
+        for (const button of tableHead.querySelectorAll("button[data-sort]")) {
+          const active = button.dataset.sort === sortKey;
+          button.closest("th").setAttribute(
+            "aria-sort",
+            active ? (sortDirection === 1 ? "ascending" : "descending") : "none",
+          );
+          button.querySelector(".sort-indicator").textContent = active
+            ? (sortDirection === 1 ? "↑" : "↓")
+            : "↕";
+        }
+      }
+
+      function makeCell(text, className = "") {
+        const cell = document.createElement("td");
+        cell.textContent = text;
+        if (className) {
+          cell.className = className;
+        }
+        return cell;
+      }
+
+      function renderTable() {
+        const orderedRuns = [...runs].sort(compareRuns);
+        comparisonRows.replaceChildren();
+
+        for (const run of orderedRuns) {
+          const row = document.createElement("tr");
+          row.append(makeCell(run.run, "run-name"));
+          row.append(makeCell(run.model));
+
+          const strategyCell = makeCell("");
+          const strategyBadge = document.createElement("span");
+          strategyBadge.className = `strategy-badge${run.strategy === "freeze" ? " is-freeze" : ""}`;
+          strategyBadge.textContent = run.strategy;
+          strategyCell.append(strategyBadge);
+          row.append(strategyCell);
+
+          const augCell = makeCell("");
+          const augBadge = document.createElement("span");
+          augBadge.className = "augmentation-badge";
+          augBadge.textContent = run.aug;
+          augCell.append(augBadge);
+          row.append(augCell);
+          row.append(makeCell(formatPercent(run.test_acc), "accuracy-value"));
+          row.append(makeCell(formatPercent(run.macro_f1), "numeric-cell"));
+          row.append(makeCell(run.train_time_s.toFixed(1), "numeric-cell"));
+          row.append(makeCell(formatNumber(run.trainable_params), "numeric-cell"));
+          comparisonRows.append(row);
+        }
+
+        tableStatus.hidden = true;
+        tableWrap.hidden = false;
+        updateSortIndicators();
+        drawChart(orderedRuns);
+      }
+
+      function setSort(column) {
+        if (sortKey === column) {
+          sortDirection *= -1;
+        } else {
+          sortKey = column;
+          sortDirection = 1;
+        }
+        renderTable();
+      }
+
+      function buildTableHead() {
+        tableHead.replaceChildren();
+        for (const [key, title] of TABLE_COLUMNS) {
+          const heading = document.createElement("th");
+          heading.scope = "col";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "sort-button";
+          button.dataset.sort = key;
+          button.setAttribute("aria-label", `Sắp xếp theo ${title}`);
+          const label = document.createElement("span");
+          label.textContent = title;
+          const indicator = document.createElement("span");
+          indicator.className = "sort-indicator";
+          indicator.setAttribute("aria-hidden", "true");
+          button.append(label, indicator);
+          button.addEventListener("click", () => setSort(key));
+          heading.append(button);
+          tableHead.append(heading);
+        }
+      }
+
+      function drawChart(orderedRuns) {
+        if (!orderedRuns.length) {
+          return;
+        }
+
+        const barSlot = 92;
+        const width = Math.max(chartCanvas.parentElement.clientWidth, orderedRuns.length * barSlot);
+        const height = 330;
+        const scale = window.devicePixelRatio || 1;
+        chartCanvas.width = width * scale;
+        chartCanvas.height = height * scale;
+        chartCanvas.style.width = `${width}px`;
+        chartCanvas.style.height = `${height}px`;
+
+        const context = chartCanvas.getContext("2d");
+        context.scale(scale, scale);
+        context.clearRect(0, 0, width, height);
+
+        const margin = { top: 28, right: 20, bottom: 83, left: 48 };
+        const chartHeight = height - margin.top - margin.bottom;
+        const chartWidth = width - margin.left - margin.right;
+        const baseline = margin.top + chartHeight;
+        context.font = "10px Segoe UI, sans-serif";
+        context.textBaseline = "middle";
+
+        for (let tick = 0; tick <= 5; tick += 1) {
+          const value = tick / 5;
+          const y = baseline - value * chartHeight;
+          context.strokeStyle = "#e9eee8";
+          context.lineWidth = 1;
+          context.beginPath();
+          context.moveTo(margin.left, y);
+          context.lineTo(width - margin.right, y);
+          context.stroke();
+          context.fillStyle = "#849087";
+          context.textAlign = "right";
+          context.fillText(`${Math.round(value * 100)}%`, margin.left - 9, y);
+        }
+
+        const slot = chartWidth / orderedRuns.length;
+        const barWidth = Math.min(37, slot * 0.52);
+        orderedRuns.forEach((run, index) => {
+          const center = margin.left + slot * (index + 0.5);
+          const value = Math.max(0, Math.min(1, run.test_acc));
+          const barHeight = value * chartHeight;
+          const x = center - barWidth / 2;
+          const y = baseline - barHeight;
+          context.fillStyle = run.model === "resnet18" ? "#5b8060" : "#c28a4b";
+          context.beginPath();
+          context.roundRect(x, y, barWidth, barHeight, [5, 5, 0, 0]);
+          context.fill();
+
+          context.fillStyle = "#435047";
+          context.textAlign = "center";
+          context.font = "600 9px Segoe UI, sans-serif";
+          context.fillText(formatPercent(run.test_acc), center, y - 10);
+
+          context.fillStyle = "#778279";
+          context.font = "9px Segoe UI, sans-serif";
+          context.fillText(run.model === "resnet18" ? "ResNet18" : "EfficientNet", center, baseline + 17);
+          context.fillText(run.strategy, center, baseline + 33);
+          context.fillText(run.aug, center, baseline + 49);
+        });
+      }
+
+      function renderPerClass(data) {
+        if (!Array.isArray(data.per_class) || data.per_class.length === 0) {
+          throw new Error("Run này chưa có dữ liệu F1 theo lớp.");
+        }
+        classScoreList.replaceChildren();
+        for (const result of data.per_class) {
+          const f1 = Number(result.f1);
+          if (typeof result.class_name !== "string" || !Number.isFinite(f1)) {
+            throw new Error("Dữ liệu F1 theo lớp không hợp lệ.");
+          }
+          const value = Math.max(0, Math.min(1, f1));
+          const item = document.createElement("div");
+          item.className = "class-score";
+
+          const name = document.createElement("span");
+          name.className = "class-score-name";
+          name.textContent = result.class_name;
+
+          const track = document.createElement("div");
+          track.className = "class-score-track";
+          track.setAttribute("role", "meter");
+          track.setAttribute("aria-label", `F1 ${result.class_name}`);
+          track.setAttribute("aria-valuemin", "0");
+          track.setAttribute("aria-valuemax", "1");
+          track.setAttribute("aria-valuenow", value.toFixed(3));
+          const bar = document.createElement("div");
+          bar.className = "class-score-bar";
+          bar.style.width = `${value * 100}%`;
+          track.append(bar);
+
+          const score = document.createElement("span");
+          score.className = "class-score-value";
+          score.textContent = formatPercent(value);
+          item.append(name, track, score);
+          classScoreList.append(item);
+        }
+
+        classSummary.textContent = `${data.run}: ${data.per_class.length} lớp`;
+        classStatus.hidden = true;
+        classResults.hidden = false;
+      }
+
+      async function loadPerClass(run) {
+        classResults.hidden = true;
+        showStatus(classStatus, "Đang tải F1 theo lớp…");
+        try {
+          const response = await fetch(`/results/per_class/${encodeURIComponent(run)}`);
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || "Không thể tải kết quả F1 theo lớp.");
+          }
+          renderPerClass(data);
+        } catch (error) {
+          showStatus(
+            classStatus,
+            error instanceof TypeError
+              ? "Không kết nối được máy chủ"
+              : (error instanceof Error ? error.message : "Không thể tải kết quả F1 theo lớp."),
+            true,
+          );
+        }
+      }
+
+      async function loadResults() {
+        try {
+          const response = await fetch("/results");
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || "Không thể tải bảng kết quả.");
+          }
+          if (!Array.isArray(data) || data.length === 0) {
+            throw new Error("Chưa có dữ liệu comparison.csv.");
+          }
+
+          runs = data.map((record) => ({
+            run: String(record.run),
+            model: String(record.model),
+            strategy: String(record.strategy),
+            aug: String(record.aug),
+            test_acc: Number(record.test_acc),
+            macro_f1: Number(record.macro_f1),
+            train_time_s: Number(record.train_time_s),
+            trainable_params: Number(record.trainable_params),
+          }));
+          if (runs.some((run) => Object.values(run).some((value) => value === "undefined" || (typeof value === "number" && !Number.isFinite(value))))) {
+            throw new Error("Bảng kết quả có dữ liệu không hợp lệ.");
+          }
+
+          const best = runs.reduce((current, run) => run.test_acc > current.test_acc ? run : current);
+          const average = runs.reduce((sum, run) => sum + run.test_acc, 0) / runs.length;
+          document.querySelector("#runCount").textContent = String(runs.length);
+          document.querySelector("#averageAccuracy").textContent = formatPercent(average);
+          document.querySelector("#bestRun").textContent = best.run.replaceAll("_", " ");
+
+          buildTableHead();
+          renderTable();
+
+          runSelect.replaceChildren();
+          for (const run of [...runs].sort(compareTextByRun)) {
+            const option = document.createElement("option");
+            option.value = run.run;
+            option.textContent = run.run.replaceAll("_", " ");
+            runSelect.append(option);
+          }
+          runSelect.disabled = false;
+          runSelect.addEventListener("change", () => loadPerClass(runSelect.value));
+          await loadPerClass(runSelect.value);
+        } catch (error) {
+          showStatus(
+            tableStatus,
+            error instanceof TypeError
+              ? "Không kết nối được máy chủ"
+              : (error instanceof Error ? error.message : "Không thể tải bảng kết quả."),
+            true,
+          );
+          showStatus(classStatus, "Không thể tải dữ liệu F1 theo lớp.", true);
+        }
+      }
+
+      function compareTextByRun(left, right) {
+        return compareText(left.run, right.run);
+      }
+
+      window.addEventListener("resize", () => {
+        if (runs.length) {
+          drawChart([...runs].sort(compareRuns));
+        }
+      });
+
+      loadResults();
+    </script>
+  </body>
+</html>

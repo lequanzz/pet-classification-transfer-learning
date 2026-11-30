@@ -1,0 +1,11 @@
+true_class,predicted_class,count
+American Pit Bull Terrier,Staffordshire Bull Terrier,23
+Staffordshire Bull Terrier,American Bulldog,18
+American Pit Bull Terrier,American Bulldog,17
+Birman,Ragdoll,15
+Ragdoll,Birman,14
+American Pit Bull Terrier,German Shorthaired,12
+Maine Coon,Ragdoll,11
+Egyptian Mau,Bengal,10
+Bengal,Egyptian Mau,9
+Russian Blue,Bombay,9
